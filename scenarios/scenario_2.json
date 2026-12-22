@@ -1,0 +1,7 @@
+{
+  "profile": {
+    "identifiants": ["compte-demo-1", "compte-demo-2"],
+    "historique": ["page-demo-1", "page-demo-2", "page-demo-3"]
+  },
+  "files": ["F01", "F02", "F03", "F04"]
+}

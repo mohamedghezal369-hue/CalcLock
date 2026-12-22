@@ -1,0 +1,8 @@
+{
+  "profile": {
+    "identifiants": ["compte-demo"],
+    "cookies": ["cookie-demo"],
+    "historique": ["page-demo-1", "page-demo-2"]
+  },
+  "files": ["F01"]
+}
