@@ -2,13 +2,11 @@
 
 ## Sujet
 
-CalcLock présente une calculatrice et une simulation pédagogique de blocage de fichiers fictifs. Les profils et les fichiers sont définis dans les scénarios du projet; la simulation ne lit aucun fichier utilisateur ni profil de navigateur, ne chiffre rien et n'utilise pas le réseau. Les états restent en mémoire. Le journal est exporté en CSV uniquement à la demande.
+CalcLock est un projet pédagogique de sécurité comprenant une calculatrice et une simulation de blocage de fichiers fictifs. Les profils et fichiers sont des données JSON inventées. Le programme ne lit aucun fichier utilisateur ni profil de navigateur, ne chiffre rien et n'utilise pas le réseau. Les états restent en mémoire; l'export du journal en CSV est explicite.
 
 ## Installation
 
-Python 3.10 ou ultérieur est requis. Le projet n'utilise que la bibliothèque standard de Python, dont Tkinter pour l'interface. Sur Linux, installez aussi le paquet système Tkinter si votre distribution le sépare de Python.
-
-Depuis le dossier du projet :
+Python 3.10 ou ultérieur est requis. Le projet utilise uniquement la bibliothèque standard. Tkinter est nécessaire pour la fenêtre; les modes CLI et les tests ne le chargent pas. Sous Linux, installez le paquet Tkinter de votre distribution si besoin.
 
 ```bash
 python --version
@@ -16,24 +14,43 @@ python --version
 
 ## Lancement
 
+Interface graphique :
+
 ```bash
 python main.py
 ```
 
-La calculatrice accepte `+`, `-`, `*`, `/`, les parenthèses et les décimales. Elle analyse l'expression avec une liste blanche de nœuds AST; elle n'utilise jamais `eval`. Une expression invalide ou une division par zéro affiche une erreur sans fermer la fenêtre. Pour la simulation, cliquez sur « Lancer la simulation 1 » ou « Lancer la simulation 2 », puis exportez le dernier journal avec le bouton CSV.
+La calculatrice accepte `+`, `-`, `*`, `/`, parenthèses et décimales. Elle analyse l'expression par une liste blanche AST, sans `eval`. Les boutons lancent explicitement les simulations et un bouton exporte le journal CSV.
 
-## Démonstrations reproductibles
-
-Les scénarios sont des données JSON fictives livrées dans `scenarios/`. Les commandes suivantes ne lancent pas Tkinter :
+Démos intégrées et scénario JSON arbitraire :
 
 ```bash
 python main.py --demo 1 --export logs/exemple_journal.csv
 python main.py --demo 2 --export logs/scenario_2.csv
+python main.py --scenario scenarios/scenario_1.json --export logs/exemple_journal.csv
 ```
 
-Le scénario 1 lit le profil (1 identifiant, 1 cookie, 2 entrées d'historique), commence avec un fichier disponible, bloque F01 deux fois, puis le restaure. Résultats attendus : compteurs avant `disponible=1, bloque=0`; pendant `disponible=0, bloque=1` après chacune des tentatives; après restauration `disponible=1, bloque=0`. La seconde tentative est journalisée comme « déjà bloqué / aucun changement ».
+Un fichier de scénario contient `nom`, les données `profile` et `files`, puis `actions`. Les actions possibles sont `{"action": "bloquer", "id": "F01"}` et `{"action": "restaurer_tout"}`. Le rapport CLI et GUI affiche le profil, les compteurs avant/après chaque action, chaque ligne du journal et le total des tentatives et changements réels.
 
-Le scénario 2 contient quatre fichiers fictifs et omet la catégorie `cookies`. Cette catégorie doit apparaître avec le compte zéro. Les quatre fichiers sont bloqués pendant la simulation puis restaurés; le compteur d'indisponibles passe de 0 à 4 puis revient à 0.
+## Résultats attendus
+
+Le scénario 1 contient F01 et le bloque deux fois avant restauration. Le compteur distinct de fichiers bloqués vaut 1 après la première action et reste à 1 après la seconde; le rapport final indique `tentatives de blocage: 2, changements réels: 1`, puis l'état est restauré.
+
+Le scénario 2 omet la catégorie `cookies`, qui est rapportée à 0, et bloque quatre fichiers avant de tous les restaurer. Le rapport indique `tentatives de blocage: 4, changements réels: 4`.
+
+## Structure du dépôt
+
+```text
+CalcLock/
+├── calculator.py            # calculatrice et chargement différé de Tkinter
+├── main.py                  # interface, CLI et exécution des scénarios JSON
+├── scenarios/               # scénarios reproductibles
+├── simulation/              # moteur, registre, profil et journal (Member A)
+├── tests/                   # tests du moteur, de la calculatrice et des scénarios
+├── logs/                    # journaux CSV d'exemple générés par le programme
+├── docs/                    # décisions de conception
+└── README.md
+```
 
 ## Tests
 
@@ -43,4 +60,4 @@ python -m unittest discover -s tests
 
 ## Déclaration d'aide par IA
 
-Une IA générative a aidé à examiner la structure du projet, proposer et rédiger les fichiers de Member B, ainsi qu'à préparer les cas de tests et cette documentation. Les résultats ont été exécutés et vérifiés dans ce dépôt. Les fichiers du moteur `simulation/` et `tests/test_registry.py` n'ont pas été modifiés.
+Claude et Codex ont aidé à examiner le dépôt, proposer et rédiger du code, des tests et cette documentation. Member A a réalisé le moteur de simulation dans `simulation/` et ses tests dans `tests/test_registry.py`. Member B a réalisé la calculatrice, l'interface, les options CLI, les scénarios JSON, les tests associés et ce README. Member A n'a pas été modifié dans ce travail.
