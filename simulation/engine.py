@@ -8,6 +8,8 @@ from .registry import EtatFichier, Registre
 class Engine:
     """Moteur de simulation isolé, entièrement fictif et en mémoire."""
 
+    CATEGORIES_PROFIL = ("identifiants", "cookies", "historique")
+
     def __init__(self, scenario: dict) -> None:
         if not isinstance(scenario, dict):
             raise TypeError("Le scénario doit être un dictionnaire")
@@ -27,12 +29,19 @@ class Engine:
 
     def lire_profil(self) -> dict[str, int]:
         compteurs = self.profil.lire()
-        for categorie, nombre in compteurs.items():
+        resultats = {categorie: compteurs.pop(categorie, 0) for categorie in self.CATEGORIES_PROFIL}
+        resultats.update(compteurs)
+        for categorie, nombre in resultats.items():
             self.journal.ajouter("lire_profil", categorie, f"{nombre} entrée(s) traitée(s)", "—", str(nombre))
-        return compteurs
+        return resultats
 
     def bloquer(self, id_fichier: str) -> Evenement:
-        fichier = self.registre.obtenir(id_fichier)
+        try:
+            fichier = self.registre.obtenir(id_fichier)
+        except KeyError:
+            return self.journal.ajouter(
+                "bloquer", id_fichier, "inconnu / aucun changement", "inconnu", "inconnu"
+            )
         avant = fichier.etat
         if avant == EtatFichier.BLOQUE:
             resultat = "déjà bloqué / aucun changement"

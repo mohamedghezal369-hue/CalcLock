@@ -34,9 +34,25 @@ class RegistreTests(unittest.TestCase):
             ("disponible", "bloqué"), ("bloqué", "bloqué"), ("bloqué", "disponible")
         ])
 
+    def test_categorie_absente_retourne_zero_et_est_journalisee(self):
+        moteur = Engine({"profile": {"identifiants": ["x"]}, "files": []})
+        resultats = moteur.lire_profil()
+        self.assertEqual(resultats["identifiants"], 1)
+        self.assertEqual(resultats["cookies"], 0)
+        self.assertEqual(resultats["historique"], 0)
+        cookies = next(e for e in moteur.journal.evenements if e.identifiant == "cookies")
+        self.assertEqual((cookies.resultat, cookies.apres), ("0 entrée(s) traitée(s)", "0"))
+
     def test_categorie_vide_est_comptee_a_zero(self):
         moteur = Engine({"profile": {"identifiants": [], "cookies": None}, "files": []})
-        self.assertEqual(moteur.lire_profil(), {"identifiants": 0, "cookies": 0})
+        self.assertEqual(moteur.lire_profil(), {"identifiants": 0, "cookies": 0, "historique": 0})
+
+    def test_bloquer_id_inconnu_ne_leve_pas_et_journalise(self):
+        moteur = Engine({"files": ["F01"]})
+        evenement = moteur.bloquer("F99")
+        self.assertEqual(evenement.resultat, "inconnu / aucun changement")
+        self.assertEqual((evenement.avant, evenement.apres), ("inconnu", "inconnu"))
+        self.assertEqual(moteur.compteurs()["indisponibles_distincts"], 0)
 
     def test_export_csv(self):
         moteur = Engine({"files": ["F01"]})
