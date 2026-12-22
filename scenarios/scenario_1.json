@@ -1,8 +1,14 @@
 {
+  "nom": "F01 bloqué deux fois puis restauré",
   "profile": {
     "identifiants": ["compte-demo"],
     "cookies": ["cookie-demo"],
     "historique": ["page-demo-1", "page-demo-2"]
   },
-  "files": ["F01"]
+  "files": ["F01"],
+  "actions": [
+    {"action": "bloquer", "id": "F01"},
+    {"action": "bloquer", "id": "F01"},
+    {"action": "restaurer_tout"}
+  ]
 }

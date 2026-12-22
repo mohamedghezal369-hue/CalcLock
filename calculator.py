@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import ast
 import operator
-import tkinter as tk
-from tkinter import filedialog, messagebox
 
 
 _OPERATIONS = {
@@ -44,67 +42,71 @@ def calculer(expression: str) -> float | int:
         raise ValueError("Calcul impossible") from exc
 
 
-class Calculatrice(tk.Tk):
-    """Fenêtre de calcul et de lancement explicite des simulations."""
+def lancer_interface(lancer_simulation) -> None:
+    """Charge Tkinter et lance la fenêtre seulement sur demande graphique."""
+    import tkinter as tk
+    from tkinter import filedialog, messagebox
 
-    def __init__(self, lancer_simulation) -> None:
-        super().__init__()
-        self.title("CalcLock — calculatrice et simulation")
-        self.geometry("640x440")
-        self.lancer_simulation = lancer_simulation
-        self.dernier_moteur = None
-        self.expression = tk.StringVar()
-        tk.Label(self, text="Calculatrice", font=("TkDefaultFont", 16, "bold")).pack(pady=8)
-        saisie = tk.Entry(self, textvariable=self.expression, font=("TkDefaultFont", 16), justify="right")
-        saisie.pack(fill="x", padx=12)
-        saisie.bind("<Return>", lambda _event: self.calculer_expression())
-        grille = tk.Frame(self)
-        grille.pack(pady=8)
-        for index, touche in enumerate(("7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "0", ".", "(", ")", "+", "⌫", "C", "=")):
-            tk.Button(grille, text=touche, width=6, command=lambda valeur=touche: self.appuyer(valeur)).grid(row=index // 4, column=index % 4, padx=2, pady=2)
-        self.resultat = tk.Label(self, text="Résultat : ", anchor="w")
-        self.resultat.pack(fill="x", padx=12, pady=4)
-        tk.Label(self, text="Simulation éducative : profils et fichiers entièrement fictifs.").pack(pady=4)
-        boutons = tk.Frame(self)
-        boutons.pack()
-        for numero in (1, 2):
-            tk.Button(boutons, text=f"Lancer la simulation {numero}", command=lambda n=numero: self._simuler(n)).pack(side="left", padx=5)
-        tk.Button(self, text="Exporter le dernier journal en CSV", command=self._exporter).pack(pady=5)
+    class FenetreCalculatrice(tk.Tk):
+        """Fenêtre de calcul et de lancement explicite des simulations."""
 
-    def appuyer(self, touche: str) -> None:
-        """Ajoute une touche ou traite une commande de la calculatrice."""
-        if touche == "C":
-            self.expression.set("")
-        elif touche == "⌫":
-            self.expression.set(self.expression.get()[:-1])
-        elif touche == "=":
-            self.calculer_expression()
-        else:
-            self.expression.set(self.expression.get() + touche)
+        def __init__(self) -> None:
+            super().__init__()
+            self.title("CalcLock — calculatrice et simulation")
+            self.geometry("640x440")
+            self.dernier_moteur = None
+            self.expression = tk.StringVar()
+            tk.Label(self, text="Calculatrice", font=("TkDefaultFont", 16, "bold")).pack(pady=8)
+            saisie = tk.Entry(self, textvariable=self.expression, font=("TkDefaultFont", 16), justify="right")
+            saisie.pack(fill="x", padx=12)
+            saisie.bind("<Return>", lambda _event: self.calculer_expression())
+            grille = tk.Frame(self)
+            grille.pack(pady=8)
+            touches = ("7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "0", ".", "(", ")", "+", "⌫", "C", "=")
+            for index, touche in enumerate(touches):
+                tk.Button(grille, text=touche, width=6, command=lambda valeur=touche: self.appuyer(valeur)).grid(row=index // 4, column=index % 4, padx=2, pady=2)
+            self.resultat = tk.Label(self, text="Résultat : ", anchor="w")
+            self.resultat.pack(fill="x", padx=12, pady=4)
+            tk.Label(self, text="Simulation éducative : profils et fichiers entièrement fictifs.").pack(pady=4)
+            boutons = tk.Frame(self)
+            boutons.pack()
+            for numero in (1, 2):
+                tk.Button(boutons, text=f"Lancer la simulation {numero}", command=lambda n=numero: self._simuler(n)).pack(side="left", padx=5)
+            tk.Button(self, text="Exporter le dernier journal en CSV", command=self._exporter).pack(pady=5)
 
-    def calculer_expression(self) -> None:
-        """Affiche un résultat ou un message sans interrompre la fenêtre."""
-        try:
-            self.resultat.config(text=f"Résultat : {calculer(self.expression.get())}")
-        except ValueError as exc:
-            self.resultat.config(text=f"Erreur : {exc}")
+        def appuyer(self, touche: str) -> None:
+            """Ajoute une touche ou traite une commande de la calculatrice."""
+            if touche == "C":
+                self.expression.set("")
+            elif touche == "⌫":
+                self.expression.set(self.expression.get()[:-1])
+            elif touche == "=":
+                self.calculer_expression()
+            else:
+                self.expression.set(self.expression.get() + touche)
 
-    def _simuler(self, numero: int) -> None:
-        try:
-            rapport, self.dernier_moteur = self.lancer_simulation(numero)
-            messagebox.showinfo(f"Simulation {numero}", rapport, parent=self)
-        except (OSError, ValueError) as exc:
-            messagebox.showerror("Erreur de simulation", str(exc), parent=self)
+        def calculer_expression(self) -> None:
+            """Affiche un résultat ou une erreur sans fermer la fenêtre."""
+            try:
+                self.resultat.config(text=f"Résultat : {calculer(self.expression.get())}")
+            except ValueError as exc:
+                self.resultat.config(text=f"Erreur : {exc}")
 
-    def _exporter(self) -> None:
-        """Enregistre le journal de la dernière simulation choisie."""
-        if self.dernier_moteur is None:
-            messagebox.showinfo("Journal", "Lancez d'abord une simulation.", parent=self)
-            return
-        chemin = filedialog.asksaveasfilename(
-            parent=self, title="Exporter le journal", defaultextension=".csv",
-            filetypes=(("Fichier CSV", "*.csv"),), initialfile="journal.csv",
-        )
-        if chemin:
-            self.dernier_moteur.journal.export(chemin)
-            messagebox.showinfo("Journal", f"Journal exporté : {chemin}", parent=self)
+        def _simuler(self, numero: int) -> None:
+            try:
+                rapport, self.dernier_moteur = lancer_simulation(numero)
+                messagebox.showinfo(f"Simulation {numero}", rapport, parent=self)
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Erreur de simulation", str(exc), parent=self)
+
+        def _exporter(self) -> None:
+            """Enregistre le journal de la dernière simulation choisie."""
+            if self.dernier_moteur is None:
+                messagebox.showinfo("Journal", "Lancez d'abord une simulation.", parent=self)
+                return
+            chemin = filedialog.asksaveasfilename(parent=self, title="Exporter le journal", defaultextension=".csv", filetypes=(("Fichier CSV", "*.csv"),), initialfile="journal.csv")
+            if chemin:
+                self.dernier_moteur.journal.export(chemin)
+                messagebox.showinfo("Journal", f"Journal exporté : {chemin}", parent=self)
+
+    FenetreCalculatrice().mainloop()
