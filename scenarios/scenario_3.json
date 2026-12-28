@@ -1,0 +1,14 @@
+﻿{
+  "nom": "Profil sans historique, répétition et identifiant inconnu",
+  "profile": {
+    "identifiants": ["compte-fictif"],
+    "cookies": ["cookie-fictif-1", "cookie-fictif-2"]
+  },
+  "files": ["F01", "F02", "F03"],
+  "actions": [
+    {"action": "bloquer", "id": "F01"},
+    {"action": "bloquer", "id": "F01"},
+    {"action": "bloquer", "id": "F99"},
+    {"action": "bloquer", "id": "F02"}
+  ]
+}

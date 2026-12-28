@@ -51,6 +51,7 @@ class Calculatrice(tk.Tk):
         super().__init__()
         self.title("CalcLock — calculatrice et simulation")
         self.geometry("640x440")
+        self.minsize(560, 460)
         self.lancer_simulation = lancer_simulation
         self.dernier_moteur = None
         self.expression = tk.StringVar()
@@ -70,6 +71,13 @@ class Calculatrice(tk.Tk):
         for numero in (1, 2):
             tk.Button(boutons, text=f"Lancer la simulation {numero}", command=lambda n=numero: self._simuler(n)).pack(side="left", padx=5)
         tk.Button(self, text="Exporter le dernier journal en CSV", command=self._exporter).pack(pady=5)
+        zone = tk.Frame(self)
+        zone.pack(fill="both", expand=True, padx=12, pady=(0, 10))
+        self.rapport = tk.Text(zone, wrap="word", height=12, state="disabled")
+        barre = tk.Scrollbar(zone, command=self.rapport.yview)
+        self.rapport.configure(yscrollcommand=barre.set)
+        self.rapport.pack(side="left", fill="both", expand=True)
+        barre.pack(side="right", fill="y")
 
     def appuyer(self, touche: str) -> None:
         """Ajoute une touche ou traite une commande de la calculatrice."""
@@ -92,14 +100,19 @@ class Calculatrice(tk.Tk):
     def _simuler(self, numero: int) -> None:
         try:
             rapport, self.dernier_moteur = self.lancer_simulation(numero)
-            messagebox.showinfo(f"Simulation {numero}", rapport, parent=self)
+            self.rapport.configure(state="normal")
+            self.rapport.delete("1.0", "end")
+            self.rapport.insert("1.0", rapport)
+            self.rapport.configure(state="disabled")
         except (OSError, ValueError) as exc:
             messagebox.showerror("Erreur de simulation", str(exc), parent=self)
 
     def _exporter(self) -> None:
         """Enregistre le journal de la dernière simulation choisie."""
         if self.dernier_moteur is None:
-            messagebox.showinfo("Journal", "Lancez d'abord une simulation.", parent=self)
+            self.rapport.configure(state="normal")
+            self.rapport.insert("end", "\nLancez d'abord une simulation.\n")
+            self.rapport.configure(state="disabled")
             return
         chemin = filedialog.asksaveasfilename(
             parent=self, title="Exporter le journal", defaultextension=".csv",
@@ -107,4 +120,6 @@ class Calculatrice(tk.Tk):
         )
         if chemin:
             self.dernier_moteur.journal.export(chemin)
-            messagebox.showinfo("Journal", f"Journal exporté : {chemin}", parent=self)
+            self.rapport.configure(state="normal")
+            self.rapport.insert("end", f"\nJournal exporté : {chemin}\n")
+            self.rapport.configure(state="disabled")

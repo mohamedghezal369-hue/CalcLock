@@ -1,7 +1,7 @@
 heure,action,id,résultat,avant,après
-2026-12-22T22:09:27.743189+00:00,lire_profil,identifiants,1 entrée(s) traitée(s),—,1
-2026-12-22T22:09:27.743189+00:00,lire_profil,cookies,1 entrée(s) traitée(s),—,1
-2026-12-22T22:09:27.743189+00:00,lire_profil,historique,2 entrée(s) traitée(s),—,2
-2026-12-22T22:09:27.743189+00:00,bloquer,F01,bloqué,disponible,bloqué
-2026-12-22T22:09:27.743189+00:00,bloquer,F01,déjà bloqué / aucun changement,bloqué,bloqué
-2026-12-22T22:09:27.743189+00:00,restaurer,F01,restauré,bloqué,disponible
+2026-12-28T13:33:37.545674+00:00,lire_profil,identifiants,1 entrée(s) traitée(s),—,1
+2026-12-28T13:33:37.545727+00:00,lire_profil,cookies,1 entrée(s) traitée(s),—,1
+2026-12-28T13:33:37.545745+00:00,lire_profil,historique,2 entrée(s) traitée(s),—,2
+2026-12-28T13:33:37.545824+00:00,bloquer,F01,bloqué,disponible,bloqué
+2026-12-28T13:33:37.545852+00:00,bloquer,F01,déjà bloqué / aucun changement,bloqué,bloqué
+2026-12-28T13:33:37.545894+00:00,restaurer,F01,restauré,bloqué,disponible
